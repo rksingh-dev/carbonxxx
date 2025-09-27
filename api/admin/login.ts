@@ -1,10 +1,10 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node';
+export const config = { runtime: 'nodejs20.x' };
 import type { AdminLoginRequest, AdminLoginResponse } from '../../shared/api';
 
 // In-memory session store (for serverless, consider using Redis/DB for production)
 const sessions = new Map<string, { expiresAt: number }>();
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+export default async function handler(req: any, res: any) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }

@@ -1,4 +1,4 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node';
+export const config = { runtime: 'nodejs20.x' };
 import type { MarketplaceListing, CreateListingRequest, CreateListingResponse } from '../../shared/api';
 import crypto from 'crypto';
 import { emailToIpfsMap, inMemoryBalances, getPinataAuthHeaders } from '../balance/store';
@@ -45,7 +45,7 @@ async function getUserBalanceByEmailInternal(userEmail: string) {
             const hash = first?.ipfs_pin_hash || first?.ipfsHash || first?.cid;
             if (hash) {
               ipfsHash = hash;
-              emailToIpfsMap.set(emailKey, ipfsHash);
+              emailToIpfsMap.set(emailKey, hash);
             }
           }
         }
@@ -74,7 +74,7 @@ async function getUserBalanceByEmailInternal(userEmail: string) {
   }
 }
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+export default async function handler(req: any, res: any) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }

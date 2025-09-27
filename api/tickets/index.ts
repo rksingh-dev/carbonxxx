@@ -1,4 +1,4 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node';
+export const config = { runtime: 'nodejs20.x' };
 import type { Ticket, CreateTicketRequest, TicketsListResponse } from '../../shared/api';
 import crypto from 'crypto';
 import { sessions } from '../admin/login';
@@ -6,7 +6,7 @@ import { sessions } from '../admin/login';
 // In-memory ticket store (use database in production)
 let tickets: Ticket[] = [];
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+export default async function handler(req: any, res: any) {
   if (req.method === 'GET') {
     return handleListTickets(req, res);
   } else if (req.method === 'POST') {
@@ -16,7 +16,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 }
 
-async function handleListTickets(req: VercelRequest, res: VercelResponse) {
+async function handleListTickets(req: any, res: any) {
   try {
     const walletAddress = req.query.walletAddress as string;
     const adminToken = req.headers['x-admin-token'] as string;
@@ -43,7 +43,7 @@ async function handleListTickets(req: VercelRequest, res: VercelResponse) {
   }
 }
 
-async function handleCreateTicket(req: VercelRequest, res: VercelResponse) {
+async function handleCreateTicket(req: any, res: any) {
   try {
     const { walletAddress, reportCid, reportName, analysis, userId, userEmail } = req.body as CreateTicketRequest;
     if (!walletAddress || !reportCid || !reportName || !analysis || !userId || !userEmail) {
