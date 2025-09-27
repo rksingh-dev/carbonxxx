@@ -1,9 +1,18 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node';
+export const config = { runtime: 'nodejs' };
 import type { UpdateTicketRequest } from '../../shared/api';
 import { tickets } from './index';
 import { sessions } from '../admin/login';
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+export default async function handler(req: any, res: any) {
+  // CORS: allow all origins and methods
+  res.setHeader?.('Access-Control-Allow-Origin', '*');
+  res.setHeader?.('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
+  res.setHeader?.('Access-Control-Allow-Headers', 'Content-Type, x-admin-token');
+  res.setHeader?.('Access-Control-Max-Age', '86400');
+  if (req.method === 'OPTIONS') {
+    return res.status(204).end();
+  }
+  res.setHeader?.('Content-Type', 'application/json');
   const { id } = req.query;
   
   if (req.method === 'GET') {
@@ -17,7 +26,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 }
 
-async function handleGetTicket(req: VercelRequest, res: VercelResponse, id: string) {
+async function handleGetTicket(req: any, res: any, id: string) {
   try {
     const ticket = tickets.find(t => t.id === id);
     if (!ticket) {
@@ -29,7 +38,7 @@ async function handleGetTicket(req: VercelRequest, res: VercelResponse, id: stri
   }
 }
 
-async function handleUpdateTicket(req: VercelRequest, res: VercelResponse, id: string) {
+async function handleUpdateTicket(req: any, res: any, id: string) {
   try {
     const adminToken = req.headers['x-admin-token'] as string;
     if (!adminToken) {
@@ -62,7 +71,7 @@ async function handleUpdateTicket(req: VercelRequest, res: VercelResponse, id: s
   }
 }
 
-async function handleDeleteTicket(req: VercelRequest, res: VercelResponse, id: string) {
+async function handleDeleteTicket(req: any, res: any, id: string) {
   try {
     const walletAddress = req.query.walletAddress as string;
     const adminToken = req.headers['x-admin-token'] as string;

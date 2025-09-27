@@ -1,8 +1,26 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node';
+export const config = { runtime: 'edge' };
 import type { ListListingsResponse } from '../../shared/api';
-import { listings } from './list';
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+// Access global marketplace store
+declare global {
+  var _carboniq_marketplace: {
+    orders: any[];
+    listings: any[];
+  } | undefined;
+}
+
+const listings = global._carboniq_marketplace?.listings || [];
+
+export default async function handler(req: any, res: any) {
+  // CORS: allow all origins and methods
+  res.setHeader?.('Access-Control-Allow-Origin', '*');
+  res.setHeader?.('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
+  res.setHeader?.('Access-Control-Allow-Headers', 'Content-Type, x-admin-token');
+  res.setHeader?.('Access-Control-Max-Age', '86400');
+  if (req.method === 'OPTIONS') {
+    return res.status(204).end();
+  }
+  res.setHeader?.('Content-Type', 'application/json');
   if (req.method !== 'GET') {
     return res.status(405).json({ error: 'Method not allowed' });
   }

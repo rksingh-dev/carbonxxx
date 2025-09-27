@@ -1,7 +1,22 @@
-export const config = { runtime: 'nodejs20.x' };
-import { sessions } from './login';
+export const config = { runtime: 'edge' };
+
+// Access global sessions from Edge runtime
+declare global {
+  var _carboniq_sessions: Map<string, { adminId: string; expiresAt: number }> | undefined;
+}
+
+const sessions = global._carboniq_sessions || new Map();
 
 export default async function handler(req: any, res: any) {
+  // CORS: allow all origins and methods
+  res.setHeader?.('Access-Control-Allow-Origin', '*');
+  res.setHeader?.('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
+  res.setHeader?.('Access-Control-Allow-Headers', 'Content-Type, x-admin-token');
+  res.setHeader?.('Access-Control-Max-Age', '86400');
+  if (req.method === 'OPTIONS') {
+    return res.status(204).end();
+  }
+  res.setHeader?.('Content-Type', 'application/json');
   if (req.method !== 'GET') {
     return res.status(405).json({ error: 'Method not allowed' });
   }

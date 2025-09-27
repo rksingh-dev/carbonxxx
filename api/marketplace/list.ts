@@ -1,10 +1,41 @@
-export const config = { runtime: 'nodejs20.x' };
+export const config = { runtime: 'edge' };
 import type { MarketplaceListing, CreateListingRequest, CreateListingResponse } from '../../shared/api';
-import crypto from 'crypto';
-import { emailToIpfsMap, inMemoryBalances, getPinataAuthHeaders } from '../balance/store';
 
-// In-memory marketplace stores (use database in production)
-let listings: MarketplaceListing[] = [];
+// Global store for Edge runtime
+declare global {
+  var _carboniq_marketplace: {
+    orders: any[];
+    listings: MarketplaceListing[];
+  } | undefined;
+}
+
+if (!global._carboniq_marketplace) {
+  global._carboniq_marketplace = {
+    orders: [],
+    listings: []
+  };
+}
+
+export const listings = global._carboniq_marketplace.listings;
+
+function getPinataAuthHeaders() {
+  const jwt = process.env.PINATA_JWT || process.env.VITE_PINATA_JWT;
+  const apiKey = process.env.PINATA_API_KEY || process.env.VITE_PINATA_API_KEY;
+  const apiSecret = process.env.PINATA_API_SECRET || process.env.VITE_PINATA_API_SECRET;
+  
+  if (jwt) {
+    return { Authorization: `Bearer ${jwt}` } as Record<string, string>;
+  }
+  
+  if (apiKey && apiSecret) {
+    return {
+      pinata_api_key: apiKey,
+      pinata_secret_api_key: apiSecret,
+    } as Record<string, string>;
+  }
+  
+  return null;
+}
 let listingsCid: string | null = null;
 
 async function pinJSON(name: string, content: any): Promise<string | null> {
@@ -24,6 +55,25 @@ async function saveListings() {
   const cid = await pinJSON("marketplace_listings.json", { listings });
   if (cid) listingsCid = cid;
 }
+
+// Access global store for balance data
+declare global {
+  var _carboniq_store: {
+    emailToIpfsMap: Map<string, string>;
+    userIdToEmail: Map<string, string>;
+    inMemoryBalances: Map<string, any>;
+  } | undefined;
+}
+
+if (!global._carboniq_store) {
+  global._carboniq_store = {
+    emailToIpfsMap: new Map(),
+    userIdToEmail: new Map(),
+    inMemoryBalances: new Map()
+  };
+}
+
+const { emailToIpfsMap, inMemoryBalances } = global._carboniq_store;
 
 async function getUserBalanceByEmailInternal(userEmail: string) {
   const emailKey = userEmail.toLowerCase();
@@ -75,6 +125,15 @@ async function getUserBalanceByEmailInternal(userEmail: string) {
 }
 
 export default async function handler(req: any, res: any) {
+  // CORS: allow all origins and methods
+  res.setHeader?.('Access-Control-Allow-Origin', '*');
+  res.setHeader?.('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
+  res.setHeader?.('Access-Control-Allow-Headers', 'Content-Type, x-admin-token');
+  res.setHeader?.('Access-Control-Max-Age', '86400');
+  if (req.method === 'OPTIONS') {
+    return res.status(204).end();
+  }
+  res.setHeader?.('Content-Type', 'application/json');
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
@@ -100,7 +159,7 @@ export default async function handler(req: any, res: any) {
 
     const now = new Date().toISOString();
     const listing: MarketplaceListing = {
-      id: crypto.randomUUID(),
+      id: `listing_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
       sellerEmail: sellerEmail.toLowerCase(),
       sellerUserId,
       sellerWallet,
@@ -120,5 +179,3 @@ export default async function handler(req: any, res: any) {
   }
 }
 
-// Export for other endpoints
-export { listings };

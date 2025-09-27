@@ -1,4 +1,4 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node';
+export const config = { runtime: 'edge' };
 
 // Balance types and storage
 interface UserBalance {
@@ -20,25 +20,68 @@ interface UserBalance {
   lastUpdated: string;
 }
 
-// In-memory stores (use database in production)
-const emailToIpfsMap = new Map<string, string>();
-const userIdToEmail = new Map<string, string>();
-const inMemoryBalances = new Map<string, UserBalance>();
+// In-memory stores - Using global object for edge runtime persistence
+declare global {
+  var _carboniq_store: {
+    emailToIpfsMap: Map<string, string>;
+    userIdToEmail: Map<string, string>;
+    inMemoryBalances: Map<string, UserBalance>;
+  } | undefined;
+}
+
+if (!global._carboniq_store) {
+  global._carboniq_store = {
+    emailToIpfsMap: new Map(),
+    userIdToEmail: new Map(),
+    inMemoryBalances: new Map()
+  };
+}
+
+const { emailToIpfsMap, userIdToEmail, inMemoryBalances } = global._carboniq_store;
 
 function getPinataAuthHeaders() {
-  const jwt = process.env.PINATA_JWT;
-  const apiKey = process.env.PINATA_API_KEY;
-  const apiSecret = process.env.PINATA_API_SECRET;
-  if (jwt) return { Authorization: `Bearer ${jwt}` } as Record<string, string>;
-  if (apiKey && apiSecret)
+  // Vercel environment variable access
+  const jwt = process.env.PINATA_JWT || process.env.VITE_PINATA_JWT;
+  const apiKey = process.env.PINATA_API_KEY || process.env.VITE_PINATA_API_KEY;
+  const apiSecret = process.env.PINATA_API_SECRET || process.env.VITE_PINATA_API_SECRET;
+  
+  // Debug logging for production
+  console.log('Pinata env check:', {
+    hasJWT: !!jwt,
+    hasApiKey: !!apiKey,
+    hasApiSecret: !!apiSecret,
+    jwtLength: jwt?.length || 0,
+    apiKeyLength: apiKey?.length || 0,
+    env: process.env.NODE_ENV || 'production'
+  });
+  
+  if (jwt) {
+    console.log('Using JWT authentication');
+    return { Authorization: `Bearer ${jwt}` } as Record<string, string>;
+  }
+  
+  if (apiKey && apiSecret) {
+    console.log('Using API key authentication');
     return {
       pinata_api_key: apiKey,
       pinata_secret_api_key: apiSecret,
     } as Record<string, string>;
+  }
+  
+  console.warn('No Pinata credentials found - will use in-memory storage only');
   return null;
 }
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+export default async function handler(req: any, res: any) {
+  // CORS: allow all origins and methods
+  res.setHeader?.('Access-Control-Allow-Origin', '*');
+  res.setHeader?.('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
+  res.setHeader?.('Access-Control-Allow-Headers', 'Content-Type, x-admin-token');
+  res.setHeader?.('Access-Control-Max-Age', '86400');
+  if (req.method === 'OPTIONS') {
+    return res.status(204).end();
+  }
+  res.setHeader?.('Content-Type', 'application/json');
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
@@ -164,4 +207,5 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 }
 
 // Export for other endpoints
-export { emailToIpfsMap, userIdToEmail, inMemoryBalances, UserBalance, getPinataAuthHeaders };
+export { emailToIpfsMap, userIdToEmail, inMemoryBalances, getPinataAuthHeaders };
+export type { UserBalance };
