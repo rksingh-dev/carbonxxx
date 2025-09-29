@@ -1,5 +1,22 @@
 [
   {
+    "id": "00f09331-a06a-431a-83de-1563dee57754",
+    "walletAddress": "0x161975777d0c5c4ad1b160546f8c91f27338dcee",
+    "userId": "AITNkb4HqxUesqMU4j0CTQvdhHv2",
+    "userEmail": "rahul2004ruby@gmail.com",
+    "reportCid": "QmcLE7xmQL4dxExPADLWJph9scngZKsaS9HqjeGmXuD2aR",
+    "reportName": "SUMMARY.pdf",
+    "analysis": {
+      "estimatedTokens": 0,
+      "confidence": 0,
+      "summary": "Pending admin verification"
+    },
+    "status": "approved",
+    "createdAt": "2025-09-28T12:06:49.008Z",
+    "updatedAt": "2025-09-28T12:07:46.821Z",
+    "txHash": "0x4d781eda1999038afd2"
+  },
+  {
     "id": "71c34ca6-e4c2-49d3-9937-f3749564868c",
     "walletAddress": "0xc18dbb127bac5c1e011f288633332a1553fc0879",
     "userId": "AITNkb4HqxUesqMU4j0CTQvdhHv2",
@@ -11,9 +28,10 @@
       "confidence": 0,
       "summary": "Pending admin verification"
     },
-    "status": "pending",
+    "status": "approved",
     "createdAt": "2025-09-27T15:30:09.408Z",
-    "updatedAt": "2025-09-27T15:30:09.408Z"
+    "updatedAt": "2025-09-27T19:05:30.938Z",
+    "txHash": "0xa2b947501998c90d1f0"
   },
   {
     "id": "252bbac9-c850-4168-b040-503133b22099",

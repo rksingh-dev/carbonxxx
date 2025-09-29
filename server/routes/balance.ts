@@ -9,15 +9,24 @@ const userIdToEmail = new Map<string, string>();
 const inMemoryBalances = new Map<string, UserBalance>(); // key: userEmail (lowercased)
 
 function getPinataAuthHeaders() {
-  const jwt = process.env.PINATA_JWT;
-  const apiKey = process.env.PINATA_API_KEY;
-  const apiSecret = process.env.PINATA_API_SECRET;
-  if (jwt) return { Authorization: `Bearer ${jwt}` } as Record<string, string>;
-  if (apiKey && apiSecret)
+  const jwt = process.env.PINATA_JWT || process.env.VITE_PINATA_JWT;
+  const apiKey = process.env.PINATA_API_KEY || process.env.VITE_PINATA_API_KEY;
+  const apiSecret = process.env.PINATA_API_SECRET || process.env.VITE_PINATA_API_SECRET;
+  
+  if (jwt) {
+    console.log('Using JWT authentication for Pinata');
+    return { Authorization: `Bearer ${jwt}` } as Record<string, string>;
+  }
+  
+  if (apiKey && apiSecret) {
+    console.log('Using API key authentication for Pinata');
     return {
       pinata_api_key: apiKey,
       pinata_secret_api_key: apiSecret,
     } as Record<string, string>;
+  }
+  
+  console.warn('No Pinata credentials found - will use in-memory storage only');
   return null;
 }
 

@@ -315,7 +315,7 @@ export default function Dashboard() {
                       </Button>
                     </div>
                   </div>
-                  <div className="mt-1 text-xs">IPFS: <a className="underline" href={`https://gateway.pinata.cloud/ipfs/${t.reportCid}`} target="_blank" rel="noreferrer">{t.reportCid}</a></div>
+                  <div className="mt-1 text-xs">IPFS: <a className="underline" href={`https://amethyst-additional-flamingo-32.mypinata.cloud/ipfs/${t.reportCid}`} target="_blank" rel="noreferrer">{t.reportCid}</a></div>
                   {t.txHash && (
                     <div className="mt-1 text-xs flex items-center gap-1">
                       <span>Tx:</span>

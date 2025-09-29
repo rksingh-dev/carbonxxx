@@ -146,7 +146,7 @@ export const mockConsoleWarn = () => {
 export const mockApiResponses = {
   uploadReport: {
     cid: 'QmTestCid123456789',
-    ipfsUrl: 'https://gateway.pinata.cloud/ipfs/QmTestCid123456789',
+    ipfsUrl: 'https://amethyst-additional-flamingo-32.mypinata.cloud/ipfs/QmTestCid123456789',
   },
   analyzeReport: {
     estimatedTokens: 100,

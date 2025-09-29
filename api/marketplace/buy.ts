@@ -113,7 +113,7 @@ async function getUserBalanceByEmailInternal(userEmail: string) {
   }
   
   try {
-    const resp = await fetch(`https://gateway.pinata.cloud/ipfs/${ipfsHash}`);
+    const resp = await fetch(`https://amethyst-additional-flamingo-32.mypinata.cloud/ipfs/${ipfsHash}`);
     if (!resp.ok) return null;
     const bal = await resp.json();
     if (typeof bal.rupeesBalance !== 'number') bal.rupeesBalance = 100;

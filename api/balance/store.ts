@@ -110,7 +110,7 @@ export default async function handler(req: any, res: any) {
     
     if (existingIpfsHash) {
       try {
-        const existingResponse = await fetch(`https://gateway.pinata.cloud/ipfs/${existingIpfsHash}`);
+        const existingResponse = await fetch(`https://amethyst-additional-flamingo-32.mypinata.cloud/ipfs/${existingIpfsHash}`);
         if (existingResponse.ok) {
           existingBalance = await existingResponse.json();
         }

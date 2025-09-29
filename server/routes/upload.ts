@@ -1,15 +1,23 @@
 import type { RequestHandler } from "express";
 
 function getPinataAuthHeaders() {
-  const jwt = process.env.PINATA_JWT;
-  const apiKey = process.env.PINATA_API_KEY;
-  const apiSecret = process.env.PINATA_API_SECRET;
-  if (jwt) return { Authorization: `Bearer ${jwt}` } as Record<string, string>;
-  if (apiKey && apiSecret)
+  const jwt = process.env.PINATA_JWT || process.env.VITE_PINATA_JWT;
+  const apiKey = process.env.PINATA_API_KEY || process.env.VITE_PINATA_API_KEY;
+  const apiSecret = process.env.PINATA_API_SECRET || process.env.VITE_PINATA_API_SECRET;
+  
+  if (jwt) {
+    console.log('Using JWT authentication for Pinata');
+    return { Authorization: `Bearer ${jwt}` } as Record<string, string>;
+  }
+  
+  if (apiKey && apiSecret) {
+    console.log('Using API key authentication for Pinata');
     return {
       pinata_api_key: apiKey,
       pinata_secret_api_key: apiSecret,
     } as Record<string, string>;
+  }
+  
   throw new Error("Pinata credentials not configured. Set PINATA_JWT or PINATA_API_KEY + PINATA_API_SECRET in .env");
 }
 

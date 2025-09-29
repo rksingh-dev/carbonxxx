@@ -104,6 +104,7 @@ export default async function handler(req: any, res: any) {
 
     // Try multiple IPFS gateways for redundancy
     const ipfsGateways = [
+      'https://amethyst-additional-flamingo-32.mypinata.cloud/ipfs/',
       'https://gateway.pinata.cloud/ipfs/',
       'https://ipfs.io/ipfs/',
       'https://cloudflare-ipfs.com/ipfs/',

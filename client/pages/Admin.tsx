@@ -752,7 +752,7 @@ export default function Admin() {
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => window.open(`https://gateway.pinata.cloud/ipfs/${ticket.reportCid}`, '_blank')}
+                      onClick={() => window.open(`https://amethyst-additional-flamingo-32.mypinata.cloud/ipfs/${ticket.reportCid}`, '_blank')}
                     >
                       <ExternalLink className="h-4 w-4 mr-1" />
                       View Report
